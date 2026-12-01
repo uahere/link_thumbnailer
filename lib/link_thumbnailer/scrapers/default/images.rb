@@ -22,10 +22,24 @@ module LinkThumbnailer
 
         private
 
+        # GIFs are deliberately left out: they are treated as videos/animations.
+        DIRECT_IMAGE_EXTENSIONS = %w[.jpg .jpeg .png .webp].freeze
+
+        # The URL itself is an image: either by extension or by Content-Type.
         def direct_image_url?
-          uri = ::URI.parse(website.url.to_s)
-          path = uri.path.downcase
-          ['.jpg', '.jpeg', '.png', '.webp'].any? { |ext| path.end_with?(ext) }
+          image_response? || image_extension?
+        end
+
+        def image_response?
+          response = website.http_response
+          return false unless response&.image?
+
+          response.mime_type != 'image/gif'
+        end
+
+        def image_extension?
+          path = ::URI.parse(website.url.to_s).path.to_s.downcase
+          DIRECT_IMAGE_EXTENSIONS.any? { |ext| path.end_with?(ext) }
         rescue ::URI::InvalidURIError
           false
         end

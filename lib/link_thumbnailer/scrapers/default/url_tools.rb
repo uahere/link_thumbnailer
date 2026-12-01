@@ -32,7 +32,12 @@ module LinkThumbnailer
           short_path = build_short_path(first_part, last_part, path_parts.size)
           short_path += "?#{query_part}" if query_part.present?
 
-          "#{uri.scheme}://#{uri.host}/#{short_path}"
+          "#{uri.scheme}://#{host_with_port(uri)}/#{short_path}"
+        end
+
+        # Normalized URIs drop default ports, so any port left is a real one.
+        def host_with_port(uri)
+          uri.port ? "#{uri.host}:#{uri.port}" : uri.host
         end
 
         def truncate_string(str, max_length = MAX_PATH_LENGTH)

@@ -6,8 +6,11 @@ module LinkThumbnailer
   class Response
     extend Forwardable
 
-    def initialize(response)
+    # +raw_body+ lets the caller pass the body explicitly, e.g. '' for a
+    # response whose body was deliberately not downloaded.
+    def initialize(response, raw_body = response.body)
       @response = response
+      @raw_body = raw_body.to_s
     end
 
     def charset
@@ -25,11 +28,11 @@ module LinkThumbnailer
     def extract_charset
       content_type = @response['Content-Type'] || ''
       m = content_type.match(/charset=([\w-]+)/)
-      (m && m[1]) || @response.body.scrub =~ /<meta[^>]*charset\s*=\s*["']?(.+?)["' >]/i && $1 || ''
+      (m && m[1]) || @raw_body.scrub =~ /<meta[^>]*charset\s*=\s*["']?(.+?)["' >]/i && $1 || ''
     end
 
     def extract_body
-      should_convert_body_to_utf8? ? convert_encoding_to_utf8(@response.body, charset) : @response.body
+      should_convert_body_to_utf8? ? convert_encoding_to_utf8(@raw_body, charset) : @raw_body
     end
 
     def should_convert_body_to_utf8?

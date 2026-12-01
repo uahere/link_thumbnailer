@@ -273,19 +273,28 @@ describe LinkThumbnailer::Processor do
 
   end
 
-  describe '#build_absolute_url_for' do
+  describe '#resolve_relative_url' do
 
-    let(:scheme)        { 'https' }
-    let(:host)          { 'foo.com' }
-    let(:url)           { URI("#{scheme}://#{host}") }
-    let(:relative_url)  { '/bar' }
-    let(:action)        { instance.send(:build_absolute_url_for, relative_url).to_s }
+    let(:url)    { URI('https://foo.com:8443/a/b?x=1') }
+    let(:action) { instance.send(:resolve_relative_url, location) }
 
     before do
       allow(instance).to receive(:url).and_return(url)
     end
 
-    it { expect(action).to eq("#{scheme}://#{host}#{relative_url}") }
+    {
+      'http://bar.com/x'  => 'http://bar.com/x',
+      '/bar'              => 'https://foo.com:8443/bar',
+      'c'                 => 'https://foo.com:8443/a/c',
+      '//cdn.foo.com/img' => 'https://cdn.foo.com/img',
+      '/статья'           => 'https://foo.com:8443/%D1%81%D1%82%D0%B0%D1%82%D1%8C%D1%8F'
+    }.each do |location, expected|
+      context "with #{location}" do
+        let(:location) { location }
+
+        it { expect(action).to eq(expected) }
+      end
+    end
 
   end
 
