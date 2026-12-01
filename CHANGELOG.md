@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.7-patch4] (uahere fork)
+### Adds
+
+- Merges upstream `HttpResponse` model: `Website#http_response` exposes the final response code and headers.
+- Image URLs are detected by `Content-Type` as well as by extension (GIFs excluded).
+
+### Fixes
+
+- Direct file links (PDF, archives, images, attachments) are no longer downloaded.
+- Image responses are no longer parsed as HTML (crashed with `invalid byte sequence in UTF-8`).
+- Title fallback no longer raises `NameError: uninitialized constant UrlTools` outside of vmist-server.
+- Relative, path-relative and protocol-relative redirects; non-default ports are kept.
+- `raise_on_invalid_format` checks the final response again instead of redirects.
+- `addressable` is declared as a dependency.
+
+### Removes
+
+- `Website#first_image` (relied on the undeclared `down` gem and was unused).
+
+
 - Adds support for parsing the body of the web page(`p,h1,h2,h3,h4,h5,h6,blockquote`)
 ### Adds
 

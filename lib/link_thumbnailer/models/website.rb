@@ -11,20 +11,6 @@ module LinkThumbnailer
       def initialize
         @images = []
         @videos = []
-        @first_image = nil
-      end
-
-      def first_image
-        return @first_image if @first_image.present?
-
-        image = images.first
-        return unless image
-
-        @first_image = Down.open(
-          image.src,
-          proxy: config.proxy,
-          max_size: 10.megabytes
-        )
       end
 
       def video=(video)
@@ -62,12 +48,6 @@ module LinkThumbnailer
           videos:       videos.map(&:as_json),
           http_response: http_response && { code: http_response.code, headers: http_response.headers }
         }
-      end
-
-      private
-
-      def config
-        ::LinkThumbnailer.page.config
       end
 
     end
