@@ -8,6 +8,10 @@ module LinkThumbnailer
     module Default
       class Images < ::LinkThumbnailer::Scrapers::Default::Base
 
+        def applicable?
+          super || direct_image_url?
+        end
+
         def value
           return [modelize(website.url)] if direct_image_url?
 

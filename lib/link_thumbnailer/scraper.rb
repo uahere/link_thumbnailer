@@ -28,14 +28,17 @@ module LinkThumbnailer
       @source       = source
       @url          = url
       @config       = ::LinkThumbnailer.page.config
-      @document     = parser.call(source)
       @website      = ::LinkThumbnailer::Models::Website.new
       @website.url  = url
 
       super(config)
     end
 
-    def call
+    def call(http_response)
+      # Non-HTML responses (images, files) get an empty document so scrapers
+      # never have to deal with a nil one or with binary garbage.
+      @document = parser.call(http_response.html? ? source : '')
+      website.http_response = http_response
       config.attributes.each do |name|
         config.scrapers.each do |scraper_prefix|
           scraper_class(scraper_prefix, name).new(document, website).call(name.to_s)

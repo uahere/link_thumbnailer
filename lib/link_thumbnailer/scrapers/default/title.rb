@@ -8,6 +8,11 @@ module LinkThumbnailer
     module Default
       class Title < ::LinkThumbnailer::Scrapers::Default::Base
 
+        # Not only HTML: direct file/image links still get a short-URL title.
+        def applicable?
+          true
+        end
+
         def value
           if model&.text.present?
             model.to_s

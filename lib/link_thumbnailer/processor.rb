@@ -4,6 +4,7 @@ require 'delegate'
 require 'uri'
 require 'net/http/persistent'
 require 'addressable/uri'
+require 'link_thumbnailer/models/http_response'
 
 module LinkThumbnailer
   class Processor < ::SimpleDelegator
@@ -73,9 +74,8 @@ module LinkThumbnailer
 
       case response
       when ::Net::HTTPSuccess
-        # Return empty string for direct file links to avoid parsing file content
-        return '' if direct_file_link?(response)
-        Response.new(response).body
+        # Direct file links come back with an empty body (see request_in_chunks)
+        ::LinkThumbnailer::Models::HttpResponse.new(Response.new(response))
       when ::Net::HTTPRedirection
         raise ::LinkThumbnailer::FormatNotSupported.new(response['Content-Type']) unless valid_response_format?(response)
 
