@@ -2,6 +2,7 @@
 
 require 'link_thumbnailer/scrapers/opengraph/base'
 require 'link_thumbnailer/uri'
+require 'addressable/uri'
 
 module LinkThumbnailer
   module Scrapers
@@ -24,9 +25,19 @@ module LinkThumbnailer
 
           def model
             nodes.map do |n|
-              uri =  LinkThumbnailer::URI.new(n.attributes['content'])
+              uri = LinkThumbnailer::URI.new(absolute_url(n.attributes['content'].to_s.strip))
               modelize(n, uri.to_s) if uri.valid?
             end.compact
+          end
+
+          # Some sites put a relative ("/img.png") or protocol-relative
+          # ("//cdn/img.png") URL in og:image; resolve it against the page.
+          def absolute_url(content)
+            return content if content.empty? || content.match?(%r{\Ahttps?://}i)
+
+            ::URI.join(website.url.to_s, ::Addressable::URI.parse(content).normalize.to_s).to_s
+          rescue ::URI::Error, ::Addressable::URI::InvalidURIError
+            content
           end
 
           def modelize(node, text = nil)

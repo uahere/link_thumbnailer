@@ -151,3 +151,23 @@ describe 'LinkThumbnailer.generate through a proxy' do
   end
 
 end
+
+describe 'LinkThumbnailer.generate with relative og:image' do
+
+  {
+    '/img/a.png'          => 'http://foo.com/img/a.png',
+    'img/a.png'           => 'http://foo.com/news/img/a.png',
+    '//cdn.foo.com/a.png' => 'http://cdn.foo.com/a.png',
+    'https://x.com/a.png' => 'https://x.com/a.png'
+  }.each do |content, expected|
+    it "resolves #{content}" do
+      stub_request(:get, 'http://foo.com/news/item').to_return(
+        status: 200,
+        body: %(<html><head><meta property="og:image" content="#{content}"></head><body><img src="/logo.svg"></body></html>),
+        headers: { 'Content-Type' => 'text/html' }
+      )
+      expect(LinkThumbnailer.generate('http://foo.com/news/item').images.map { |i| i.src.to_s }).to eq([expected])
+    end
+  end
+
+end
