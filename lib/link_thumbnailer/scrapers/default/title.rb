@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'link_thumbnailer/scrapers/default/base'
+require 'link_thumbnailer/scrapers/default/url_tools'
 
 module LinkThumbnailer
   module Scrapers
@@ -11,7 +12,7 @@ module LinkThumbnailer
           if model&.text.present?
             model.to_s
           else
-            UrlTools.short_url(website.url)
+            ::LinkThumbnailer::Scrapers::Default::UrlTools.short_url(website.url)
           end
         end
 

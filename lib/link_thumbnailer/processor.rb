@@ -3,6 +3,7 @@
 require 'delegate'
 require 'uri'
 require 'net/http/persistent'
+require 'addressable/uri'
 
 module LinkThumbnailer
   class Processor < ::SimpleDelegator
@@ -193,7 +194,7 @@ module LinkThumbnailer
     end
 
     def url=(url)
-      normalized_url = Addressable::URI.parse(url.to_s).normalize.to_s
+      normalized_url = ::Addressable::URI.parse(url.to_s).normalize.to_s
       @url = ::URI.parse(normalized_url)
     end
 
