@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.4.7-patch4] (uahere fork)
+## [3.4.0-patch1] (uahere fork)
 ### Adds
 
 - Merges upstream `HttpResponse` model: `Website#http_response` exposes the final response code and headers.
